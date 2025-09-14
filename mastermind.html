@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Codigo Secreto by Vyk</title>
+<style>
+  :root{--verde:#22c55e;--amarillo:#eab308;--rojo:#ef4444;--azul:#3b82f6;--rosa:#ec4899;--morado:#8b5cf6;--bg:#0f1115;--panel:#171923;--muted:#a3acc2;--fg:#e6e9f2;--shadow:0 10px 30px rgba(0,0,0,.35);--radius:18px}
+  *{box-sizing:border-box}
+  body{margin:0;padding:24px;font-family:system-ui,Segoe UI,Roboto,Inter,Arial,sans-serif;color:var(--fg);background:#0b0e17;min-height:100svh;display:flex;align-items:center;justify-content:center}
+  .wrap{width:min(900px,95vw);display:grid;gap:18px}
+  .card{background:#121523;border:1px solid rgba(255,255,255,.08);box-shadow:var(--shadow);border-radius:var(--radius);padding:18px}
+  h1{margin:0 0 6px;font-weight:800;letter-spacing:.2px;font-size:clamp(20px,3vw,28px)}
+  .subtitle{color:var(--muted);font-size:14px;margin:4px 0 12px;line-height:1.55}
+  .legend{display:flex;gap:20px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+  .legend .ex{display:inline-flex;align-items:center;gap:8px}
+  .peg{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.14)}
+  .peg.big{width:28px;height:28px}
+
+  .row{display:grid;grid-template-columns:minmax(236px,auto) 120px 140px;grid-template-areas:"slots feedback actions";gap:18px;align-items:center;padding:14px 16px;border-radius:14px;border:1px dashed rgba(255,255,255,.08);background:rgba(255,255,255,.02);min-height:72px}
+  .row.disabled{opacity:.55}
+
+  .slots{grid-area:slots;display:grid;grid-template-columns:repeat(4,52px);gap:12px;align-items:center;justify-content:flex-start}
+  .slot{width:52px;height:52px;border-radius:50%;background:#25273a;border:2px solid rgba(255,255,255,.12);cursor:pointer;display:inline-grid;place-items:center;flex:none;line-height:1;transition:transform .08s ease}
+  .slot:active{transform:scale(.96)}
+  /* CLASES DE COLOR PARA LOS CÍRCULOS */
+  .slot.vacio{background:conic-gradient(from 0deg,#1d2033,#24283f)}
+  .slot.verde{background:var(--verde)}
+  .slot.vacio{background:conic-gradient(from 0deg,#1d2033,#24283f)}
+  .slot.verde{background:var(--verde)}
+  .slot.amarillo{background:var(--amarillo)}
+  .slot.rojo{background:var(--rojo)}
+  .slot.azul{background:var(--azul)}
+  .slot.rosa{background:var(--rosa)}
+  .slot.morado{background:var(--morado)}
+
+  .feedback{grid-area:feedback;display:grid;grid-template-columns:repeat(2,18px);grid-template-rows:repeat(2,18px);gap:8px;justify-self:center;align-items:center}
+  .pip{width:18px;height:18px;border-radius:50%;background:#2a2d45;border:1px solid rgba(255,255,255,.14)}
+  .pip.verde{background:var(--verde)}
+  .pip.amarillo{background:var(--amarillo)}
+  .pip.rojo{background:var(--rojo)}
+
+  .actions{grid-area:actions;display:flex;gap:10px;justify-content:flex-end}
+  button{appearance:none;border:0;padding:10px 14px;border-radius:12px;font-weight:700;cursor:pointer;background:#262a44;color:#e9ecf7;border:1px solid rgba(255,255,255,.12)}
+  button.primary{background:linear-gradient(180deg,#7c3aed,#6d28d9);border-color:#8b5cf6}
+  .secret{display:flex;gap:10px;align-items:center;justify-content:space-between}
+  .code{display:flex;gap:10px;align-items:center}
+  .win{color:#22c55e;font-weight:800}
+  .lose{color:#f87171;font-weight:800}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.palette{display:flex;gap:10px;margin:10px 0 14px}
+  .palette .peg{width:22px;height:22px;border-radius:50%}
+@media (max-width: 520px){
+  body{padding:12px}
+  .row{grid-template-columns:1fr;grid-template-areas:"slots" "feedback" "actions";gap:12px}
+  .feedback{justify-self:start}
+  .actions{justify-content:flex-start}
+  .slots{grid-template-columns:repeat(4,48px);gap:10px}
+  .slot{width:48px;height:48px}
+}
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <h1>Codigo Secreto by Vyk</h1>
+      <div class="subtitle">6 colores, 8 intentos. Toca los círculos para cambiar de color y pulsa “Comprobar”.</div>
+      <div class="palette" aria-label="Colores disponibles">
+        <span class="peg" style="background:var(--verde)" title="Verde"></span>
+        <span class="peg" style="background:var(--azul)" title="Azul"></span>
+        <span class="peg" style="background:var(--rojo)" title="Rojo"></span>
+        <span class="peg" style="background:var(--amarillo)" title="Amarillo"></span>
+        <span class="peg" style="background:var(--rosa)" title="Rosa"></span>
+        <span class="peg" style="background:var(--morado)" title="Morado"></span>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span class="ex"><span class="peg" style="background:var(--verde)"></span> Verde: color correcto en su posición</span>
+        <span class="ex"><span class="peg" style="background:var(--amarillo)"></span> Amarillo: color correcto en otra posición</span>
+        <span class="ex"><span class="peg" style="background:var(--rojo)"></span> Rojo: el color no está en el código</span>
+      </div>
+    </section>
+
+    <section class="card" id="board" aria-live="polite"></section>
+
+    <section class="card secret">
+      <div class="code" id="secret">
+        <span style="color:var(--muted);font-size:13px">Código secreto:</span>
+        <span class="peg big" data-c="vacio"></span>
+        <span class="peg big" data-c="vacio"></span>
+        <span class="peg big" data-c="vacio"></span>
+        <span class="peg big" data-c="vacio"></span>
+      </div>
+      <div class="actions">
+        <button id="restart">Reiniciar</button>
+        <button id="reveal" class="primary">Mostrar código</button>
+      </div>
+    </section>
+  </main>
+
+<script>
+(function(){
+  // Espera a que el DOM esté listo para asegurar que todos los elementos existen
+  function init(){
+    const COLOR_SET = ['verde','azul','rojo','amarillo','rosa','morado'];
+    const CODE_LEN = 4; const MAX_TRIES = 8; const ALLOW_REPEATS = true;
+
+    const board = document.getElementById('board');
+    const btnRestart = document.getElementById('restart');
+    const btnReveal  = document.getElementById('reveal');
+    const secretWrap = document.getElementById('secret');
+
+    let secret = []; let currentRow = 0; let finished = false;
+
+    const pick = () => COLOR_SET[Math.floor(Math.random()*COLOR_SET.length)];
+    const makeSecret = () => {
+      const code = [];
+      while(code.length<CODE_LEN){
+        const c = pick();
+        if(ALLOW_REPEATS || !code.includes(c)) code.push(c);
+      }
+      return code;
+    };
+
+    function start(){
+      finished=false; currentRow=0; secret = makeSecret();
+      renderBoard(); renderSecret(false);
+      // console.log('[DEBUG] secreto:', secret.join('-'));
+    }
+
+    function renderBoard(){
+      board.innerHTML='';
+      for(let i=0;i<MAX_TRIES;i++){
+        const row = document.createElement('div');
+        row.className = 'row' + (i===0?'':' disabled');
+        row.dataset.index = i;
+
+        const slots = document.createElement('div'); slots.className='slots';
+        for(let j=0;j<CODE_LEN;j++){
+          const b=document.createElement('button');
+          b.type='button'; b.className='slot vacio'; b.dataset.color='vacio'; b.dataset.pos=j;
+          if(i!==0) b.disabled=true;
+          b.addEventListener('click',()=>cycleSlot(b));
+          slots.appendChild(b);
+        }
+
+        const feedback=document.createElement('div'); feedback.className='feedback';
+        for(let k=0;k<CODE_LEN;k++){ const p=document.createElement('div'); p.className='pip'; feedback.appendChild(p); }
+
+        const actions=document.createElement('div'); actions.className='actions';
+        const check=document.createElement('button'); check.textContent='Comprobar'; check.className='primary'; if(i!==0) check.disabled=true; check.addEventListener('click',()=>onCheck(row));
+        actions.appendChild(check);
+
+        row.appendChild(slots); row.appendChild(feedback); row.appendChild(actions); board.appendChild(row);
+      }
+    }
+
+    function cycleSlot(el){
+      if(finished || el.disabled) return;
+      const order = ['vacio', ...COLOR_SET];
+      const idx = order.indexOf(el.dataset.color);
+      const next = order[(idx+1)%order.length];
+      el.dataset.color = next;
+      el.className = 'slot ' + next; // usa CLASES para pintar el color
+    }
+
+    function readGuess(row){
+      return Array.from(row.querySelectorAll('.slot')).map(s=>s.dataset.color==='vacio'?null:s.dataset.color);
+    }
+
+    function computeFeedback(secret, guess){
+      const s = secret.slice(); const g = guess.slice();
+      let greens=0,yellows=0;
+      for(let i=0;i<CODE_LEN;i++){
+        if(g[i]===s[i]){ greens++; s[i]=null; g[i]=undefined; }
+      }
+      for(let i=0;i<CODE_LEN;i++){
+        const c=g[i]; if(!c) continue; const at=s.indexOf(c); if(at!==-1){ yellows++; s[at]=null; g[i]=undefined; }
+      }
+      const reds = CODE_LEN - greens - yellows; return {greens,yellows,reds};
+    }
+
+    function paintFeedback(row, res){
+      const pips = Array.from(row.querySelectorAll('.pip'));
+      // Crear lista de colores según cantidades
+      const arr = [];
+      for(let i=0;i<res.greens;i++) arr.push('verde');
+      for(let i=0;i<res.yellows;i++) arr.push('amarillo');
+      for(let i=0;i<res.reds;i++) arr.push('rojo');
+      // Barajar para que el orden sea aleatorio
+      for(let i=arr.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [arr[i],arr[j]] = [arr[j],arr[i]];
+      }
+      // Pintar en el orden barajado (2x2 en CSS)
+      pips.forEach((p,idx)=>{ const c = arr[idx]; if(c) p.classList.add(c); });
+    }
+
+    function lockRow(row){ row.classList.add('disabled'); row.querySelectorAll('.slot, .actions button').forEach(b=>b.disabled=true); }
+    function enableNextRow(){ currentRow++; if(currentRow>=MAX_TRIES) return; const next=board.querySelector(`.row[data-index="${currentRow}"]`); next.classList.remove('disabled'); next.querySelectorAll('.slot, .actions button').forEach(b=>b.disabled=false); }
+
+    function banner(win){ const d=document.createElement('div'); d.textContent=win?'¡Victoria! 🎉':'Fin del juego 😔'; d.className=win?'win':'lose'; d.style.position='fixed'; d.style.bottom='24px'; d.style.right='24px'; d.style.padding='10px 14px'; d.style.background='rgba(0,0,0,.5)'; d.style.border='1px solid rgba(255,255,255,.18)'; d.style.borderRadius='12px'; d.style.backdropFilter='blur(6px)'; d.style.boxShadow='var(--shadow)'; d.style.zIndex='999'; document.body.appendChild(d); setTimeout(()=>d.remove(),3200); }
+
+    function onCheck(row){
+      if(finished) return;
+      const guess = readGuess(row);
+      if(guess.some(c=>c===null)){ row.animate([{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:220}); return; }
+      const res = computeFeedback(secret, guess);
+      paintFeedback(row, res);
+      lockRow(row);
+      if(res.greens===CODE_LEN){ finished=true; renderSecret(true); banner(true); return; }
+      if(currentRow+1>=MAX_TRIES){ finished=true; renderSecret(true); banner(false); return; }
+      enableNextRow();
+    }
+
+    function renderSecret(show){
+      const dots = secretWrap.querySelectorAll('.peg.big');
+      const colorMap = {verde:'var(--verde)',azul:'var(--azul)',rojo:'var(--rojo)',amarillo:'var(--amarillo)',rosa:'var(--rosa)',morado:'var(--morado)'};
+      dots.forEach((p,i)=>{
+        const c = show? secret[i] : null;
+        p.style.background = c ? colorMap[c] : 'conic-gradient(from 0deg,#1d2033,#24283f)';
+      });
+    }
+
+    // Botones superiores: ahora SIEMPRE funcionan (no se deshabilitan nunca)
+    btnRestart.addEventListener('click', start);
+    btnReveal.addEventListener('click', ()=>renderSecret(true));
+
+    // Arranque inmediato (incluso si DOMContentLoaded ya ocurrió)
+    start();
+  }
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
